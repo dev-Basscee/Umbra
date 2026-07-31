@@ -1,7 +1,7 @@
 # iExec Nox: Developer Feedback
 
 **From:** The Umbra team (WTF Hackathon, DeFi / Aave track)
-**Date:** July 2025
+**Date:** July 2026
 **Context:** We spent this hackathon building a confidential liquidation shield on top of Aave v3 using Nox as the privacy layer. This is feedback from actually doing that, not from reading the docs in a vacuum.
 
 
