@@ -42,7 +42,7 @@ Get test tokens: [https://staging.aave.com/faucet/](https://staging.aave.com/fau
 Chain ID:    11155111
 RPC URL:     https://ethereum-sepolia-rpc.publicnode.com
 Explorer:    https://sepolia.etherscan.io
-Nox Gateway: https://gateway.nox.iex.ec
+Nox Gateway: https://gateway-testnets.noxprotocol.dev
 ```
 
 ---
@@ -436,11 +436,20 @@ Full source: [`keeper/keeperBot.js`](./keeper/keeperBot.js)
 
 3. **Proof request** (Nox gateway call):
    ```js
+   // Import — verified from @iexec-nox/handle/dist/esm/index.d.ts
+   // There is NO NoxHandle export. Use createEthersHandleClient.
+   const { createEthersHandleClient } = require("@iexec-nox/handle");
+
+   // Initialise once at startup (async — reads chainId to resolve gateway URL)
+   // keeper = ethers.Wallet (satisfies AbstractSigner — correct EthersClient type)
+   const handleClient = await createEthersHandleClient(keeper);
+
+   // Per-proof call — no second argument (provider bound at client creation)
    const handleBytes32 = await proxy.encIsLiquidatable();
-   const result = await NoxHandle.publicDecrypt(handleBytes32, { provider });
-   // result.proof = the decryptionProof bytes
-   // result.value = the bool (for logging only — not used as truth)
-   await proxy.submitLiquidatableResult(result.proof);
+   const result = await handleClient.publicDecrypt(handleBytes32);
+   // result.decryptionProof = the proof bytes  (NOT result.proof)
+   // result.value           = the bool (for logging only — not used as truth)
+   await proxy.submitLiquidatableResult(result.decryptionProof);
    ```
 
 4. **Liquidation** — when `isLiquidatable()` returns `true`:
@@ -500,7 +509,7 @@ UmbraProxy:       0xe77Aa09E34E86c1Ce46bdf969a10cfC65CC9dF8a
 
 Aave v3 IPool:    0x6Ae43d3271ff6888e7Fc43Fd7321a503ff738951
 NoxCompute:       0x24Ef36Ec5b626D7DCD09a98F3083c2758F0F77bF
-Nox Gateway:      https://gateway.nox.iex.ec
+Nox Gateway:      https://gateway-testnets.noxprotocol.dev
 
 WETH (collateral):0xC558DBdd856501FCd9aaF1E62eae57A9F0629a3c
 USDC (debt):      0xaA8E23Fb1079EA71e0a56F48a2aA51851D8433D0

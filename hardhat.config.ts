@@ -32,7 +32,13 @@ export default defineConfig({
       nox: {
         // NoxCompute on Ethereum Sepolia — from Nox.sol L37-39
         noxComputeAddress: "0x24Ef36Ec5b626D7DCD09a98F3083c2758F0F77bF",
-        handleGatewayUrl: process.env.NOX_GATEWAY_URL ?? "https://gateway.nox.iex.ec",
+        // Correct gateway URL verified from @iexec-nox/handle src/config/networks.ts
+        // NETWORK_CONFIGS[11155111].gatewayUrl = "https://gateway-testnets.noxprotocol.dev"
+        // Note: this value is used by nox-hardhat-plugin only (for Hardhat test infra).
+        // The keeper bot's HandleClient auto-resolves the same URL from chainId,
+        // so this hardcoded fallback and the NOX_GATEWAY_URL env var are only
+        // needed if you want to override the default for a custom deployment.
+        handleGatewayUrl: process.env.NOX_GATEWAY_URL ?? "https://gateway-testnets.noxprotocol.dev",
       },
     },
   },

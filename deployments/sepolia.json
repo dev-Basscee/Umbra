@@ -13,7 +13,7 @@
     "noxCompute": {
       "address": "0x24Ef36Ec5b626D7DCD09a98F3083c2758F0F77bF",
       "source": "Hardcoded in @iexec-nox/nox-protocol-contracts Nox.sol L37-39",
-      "gatewayUrl": "https://gateway.nox.iex.ec"
+      "gatewayUrl": "https://gateway-testnets.noxprotocol.dev"
     },
     "aaveV3Pool": {
       "address": "0x6Ae43d3271ff6888e7Fc43Fd7321a503ff738951",
@@ -156,7 +156,7 @@
     "chainName": "Ethereum Sepolia",
     "factoryAddress": "0xc882c86cb65a1b41fbeded2f887764b62910503f",
     "noxComputeAddress": "0x24Ef36Ec5b626D7DCD09a98F3083c2758F0F77bF",
-    "noxGatewayUrl": "https://gateway.nox.iex.ec",
+    "noxGatewayUrl": "https://gateway-testnets.noxprotocol.dev",
     "tokens": {
       "WETH": "0xC558DBdd856501FCd9aaF1E62eae57A9F0629a3c",
       "USDC": "0xaA8E23Fb1079EA71e0a56F48a2aA51851D8433D0"
@@ -178,12 +178,12 @@
     "rpcUrl": "https://ethereum-sepolia-rpc.publicnode.com",
     "factoryAddress": "0xc882c86cb65a1b41fbeded2f887764b62910503f",
     "noxComputeAddress": "0x24Ef36Ec5b626D7DCD09a98F3083c2758F0F77bF",
-    "noxGatewayUrl": "https://gateway.nox.iex.ec",
+    "noxGatewayUrl": "https://gateway-testnets.noxprotocol.dev",
     "keeperBot": {
       "entrypoint": "node keeper/keeperBot.js",
       "envVars": ["KEEPER_PK", "RPC_URL", "FACTORY_ADDRESS", "DEBT_ASSET", "POLL_INTERVAL_MS", "GAS_LIMIT"],
       "pollingFunction": "proxy.isLiquidatable() — pull-based, no events required",
-      "proofFunction": "NoxHandle.publicDecrypt(proxy.encIsLiquidatable()) → submit via proxy.submitLiquidatableResult(proof)",
+      "proofFunction": "handleClient.publicDecrypt(proxy.encIsLiquidatable()) → { decryptionProof } → proxy.submitLiquidatableResult(decryptionProof). handleClient = await createEthersHandleClient(keeper) from @iexec-nox/handle",
       "liquidationFunction": "proxy.triggerLiquidation(debtToCover, receiveAToken)"
     }
   }

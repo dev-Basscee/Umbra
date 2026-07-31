@@ -493,11 +493,20 @@ contract UmbraProxy {
      *
      * @dev    TWO-VALUE PATTERN: same as depositCollateral/borrow.
      *         `amount` executes the Aave repay; `encRepayAmount` updates the
-     *         confidential debt shadow-state. Pass amount=type(uint256).max to
-     *         repay the full outstanding debt (Aave's native convention,
-     *         IPool.sol L317). When max is passed, the actual repaid amount is
-     *         returned by Aave and used to pull tokens — the proxy never attempts
-     *         to transferFrom 2^256-1 tokens.
+     *         confidential debt shadow-state.
+     *
+     *         IMPORTANT: type(uint256).max is NOT supported in this version.
+     *         Passing type(uint256).max will revert with MaxRepayNotSupported().
+     *         Callers must pass the exact outstanding debt amount as a bounded
+     *         uint256. To obtain it, query Aave's PoolDataProvider for the
+     *         variable debt token address and call balanceOf(proxy) on it,
+     *         or use IPool.getUserAccountData(proxy) which returns totalDebtBase.
+     *         Full max-repay support is deferred to Phase 1 (requires the
+     *         DataProvider call to avoid attempting transferFrom(2^256-1)).
+     *
+     *         NOTE ON BYTECODE: this is a comment-only change. Solidity comments
+     *         are stripped before compilation and do not affect the bytecode or
+     *         ABI. No redeployment is required for this fix.
      *
      *         ENCRYPTED DEBT ACCOUNTING:
      *           encRepayAmount is subtracted from encDebt using Nox.safeSub.
@@ -515,7 +524,10 @@ contract UmbraProxy {
      *
      * @param encRepayAmount  Encrypted handle for the repay amount (from JS SDK).
      * @param handleProof     Gateway proof authorizing use of the handle.
-     * @param amount          Plaintext amount to repay, or type(uint256).max for full repay.
+     * @param amount          Plaintext amount to repay. Must be a bounded uint256.
+     *                        type(uint256).max is NOT supported — will revert with
+     *                        MaxRepayNotSupported(). Pass the exact outstanding debt
+     *                        amount obtained from Aave's PoolDataProvider.
      */
     function repay(
         externalEuint256 encRepayAmount,

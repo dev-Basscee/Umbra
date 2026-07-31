@@ -22,15 +22,31 @@
  *   The bot also watches for LiquidatableFlagged events to skip the polling
  *   delay when a position transitions — this is an optimisation, not a
  *   dependency. The source of truth is always the view function.
+ *
+ * NOX SDK NOTE (verified from node_modules/@iexec-nox/handle/dist/esm/index.d.ts):
+ *   The package exports createEthersHandleClient, createViemHandleClient,
+ *   createHandleClient. There is NO NoxHandle export.
+ *
+ *   createEthersHandleClient(ethersClient: AbstractSigner | BrowserProvider)
+ *     → Promise<HandleClient>
+ *
+ *   HandleClient.publicDecrypt(handle) → { value, solidityType, decryptionProof }
+ *     - takes only the handle (provider/signer are bound at client creation)
+ *     - returns decryptionProof, NOT proof
+ *
+ *   Source: HandleClient.d.ts, EthersBlockchainService.d.ts
  */
 
 "use strict";
 
-const { ethers }  = require("ethers");
-// @iexec-nox/handle is the JS SDK for decryption proof requests.
-// Install: npm install @iexec-nox/handle
-// Docs: https://docs.iex.ec/nox-protocol/js-sdk
-const { NoxHandle } = require("@iexec-nox/handle");
+const { ethers } = require("ethers");
+
+// Correct import — verified from @iexec-nox/handle/dist/esm/index.d.ts.
+// createEthersHandleClient accepts an ethers AbstractSigner or BrowserProvider.
+// The keeper wallet (ethers.Wallet) satisfies AbstractSigner — correct type.
+// The client auto-resolves the gateway URL from chainId (NETWORK_CONFIGS in
+// src/config/networks.ts), so no gatewayUrl override is needed here.
+const { createEthersHandleClient } = require("@iexec-nox/handle");
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CONFIG — all from environment variables, nothing hardcoded
@@ -88,6 +104,12 @@ const provider = new ethers.JsonRpcProvider(RPC_URL);
 const keeper   = new ethers.Wallet(KEEPER_PK, provider);
 const factory  = new ethers.Contract(FACTORY_ADDRESS, FACTORY_ABI, keeper);
 
+// HandleClient is initialised once during bootstrap (run()) and stored here.
+// It is created lazily because createEthersHandleClient is async — it reads
+// chainId from the provider to resolve the correct gateway URL automatically.
+// Do not call createEthersHandleClient at module load time (synchronous scope).
+let handleClient = null;
+
 // Known proxy addresses gathered from ProxyDeployed events.
 // New proxies are added as they're discovered.
 const proxies = new Set();
@@ -136,9 +158,11 @@ async function checkProxy(proxyAddress) {
 //
 // Off-chain flow:
 //   1. Read encIsLiquidatable handle bytes32 from the proxy
-//   2. Call NoxHandle.publicDecrypt(handle) — gateway TEE decrypts and returns
-//      a 65-byte EIP-712 sig || 1-byte decryptedResult (the decryptionProof)
-//   3. Submit proof on-chain via submitLiquidatableResult(proof)
+//   2. Call handleClient.publicDecrypt(handle)
+//      The HandleClient sends the handle to the Nox gateway, which TEE-decrypts
+//      it and returns { value, solidityType, decryptionProof }.
+//      decryptionProof is the bytes the contract passes to validateDecryptionProof.
+//   3. Submit proof on-chain via submitLiquidatableResult(decryptionProof)
 //
 // RACE CONDITION HANDLING:
 //   If _updateHealthFactor() ran between step 1 and step 3, the handle
@@ -164,13 +188,16 @@ async function requestAndSubmitProof(proxy, proxyAddress, attempt = 1) {
 
   let decryptionProof;
   try {
-    // Step 2: request gateway decryption proof.
-    // NoxHandle.publicDecrypt(handle) → { proof: bytes, value: bool }
-    // The proof is the raw 65+1 bytes the contract expects.
-    // NOTE: confirm the exact method name against @iexec-nox/handle docs —
-    // this may be publicDecrypt(), requestDecryption(), or decrypt().
-    const result = await NoxHandle.publicDecrypt(handleBytes32, { provider });
-    decryptionProof = result.proof;
+    // Step 2: request gateway decryption proof via HandleClient.
+    //
+    // handleClient.publicDecrypt(handle) → { value, solidityType, decryptionProof }
+    //   - handle: the bytes32 handle read from the proxy
+    //   - no second argument — provider/signer are bound at client creation
+    //   - returns decryptionProof (HexString), NOT proof
+    //
+    // Verified from: HandleClient.d.ts
+    const result = await handleClient.publicDecrypt(handleBytes32);
+    decryptionProof = result.decryptionProof;
     console.log(
       `[proof] ${proxyAddress} decrypted: ${result.value} (attempt ${attempt})`
     );
@@ -280,6 +307,13 @@ async function run() {
   console.log(`[bot] factory: ${FACTORY_ADDRESS}`);
   console.log(`[bot] keeper:  ${keeper.address}`);
   console.log(`[bot] poll interval: ${POLL_INTERVAL}ms`);
+
+  // Initialise the Nox HandleClient once.
+  // createEthersHandleClient is async — it reads chainId from the provider to
+  // auto-resolve the correct gateway URL from NETWORK_CONFIGS (networks.ts).
+  // keeper is an ethers.Wallet which satisfies EthersClient (AbstractSigner).
+  handleClient = await createEthersHandleClient(keeper);
+  console.log(`[bot] Nox HandleClient initialised`);
 
   // Discover all known proxies from historical events.
   await discoverProxies();

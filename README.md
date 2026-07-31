@@ -407,6 +407,17 @@ Machine-readable deployment manifest: **[deployments/sepolia.json](./deployments
 
 ---
 
+## Hackathon Disclosure
+
+This project is **new work built entirely during the WTF Hackathon Summer Edition window**. It was not submitted to any prior hackathon, including the previous Vibe Coding Hackathon, and does not reuse code from any prior submission.
+
+The idea of using iExec Nox to hide Aave health factors was conceived and scoped as part of this hackathon. The PRD, all smart contracts (`UmbraFactory.sol`, `UmbraProxy.sol`), the keeper bot, deployment scripts, and all supporting documentation were written during the hackathon period. No pre-existing codebase was brought in.
+
+The only external code used is standard open-source tooling: `@aave/core-v3` interfaces (read-only), `@openzeppelin/contracts` (SafeERC20), and `@iexec-nox/nox-protocol-contracts` (the Nox Solidity library). None of these constitute "existing work" under the hackathon's terms.
+
+---
+
+
 ## License
 
 
