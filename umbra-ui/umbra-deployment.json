@@ -1,0 +1,114 @@
+{
+  "_readme": "Umbra deployment manifest — Ethereum Sepolia.",
+  "_generated": "2026-07-30",
+  "network": {
+    "name": "Ethereum Sepolia",
+    "chainId": 11155111,
+    "rpc": "https://ethereum-sepolia-rpc.publicnode.com",
+    "blockExplorer": "https://sepolia.etherscan.io"
+  },
+  "protocol": {
+    "noxCompute": {
+      "address": "0x24Ef36Ec5b626D7DCD09a98F3083c2758F0F77bF",
+      "gatewayUrl": "https://gateway-testnets.noxprotocol.dev"
+    },
+    "aaveV3Pool": {
+      "address": "0x6Ae43d3271ff6888e7Fc43Fd7321a503ff738951"
+    }
+  },
+  "tokens": {
+    "WETH": {
+      "address": "0xC558DBdd856501FCd9aaF1E62eae57A9F0629a3c",
+      "decimals": 18,
+      "role": "collateral"
+    },
+    "USDC": {
+      "address": "0xaA8E23Fb1079EA71e0a56F48a2aA51851D8433D0",
+      "decimals": 6,
+      "role": "debt"
+    }
+  },
+  "contracts": {
+    "UmbraFactory": {
+      "address": "0xc882c86cb65a1b41fbeded2f887764b62910503f",
+      "deployer": "0x052B7368BD8Ab8A21223f16ae9152a5a00CBe233",
+      "abi": [
+        { "inputs": [{ "internalType": "address", "name": "_aavePool", "type": "address" }, { "internalType": "uint256", "name": "_defaultThresholdRay", "type": "uint256" }], "stateMutability": "nonpayable", "type": "constructor" },
+        { "inputs": [], "name": "OnlyOwner", "type": "error" },
+        { "inputs": [{ "internalType": "address", "name": "user", "type": "address" }, { "internalType": "address", "name": "existingProxy", "type": "address" }], "name": "ProxyAlreadyExists", "type": "error" },
+        { "inputs": [{ "internalType": "uint256", "name": "provided", "type": "uint256" }, { "internalType": "uint256", "name": "minimum", "type": "uint256" }], "name": "ThresholdTooLow", "type": "error" },
+        { "inputs": [], "name": "ZeroAddress", "type": "error" },
+        { "anonymous": false, "inputs": [{ "indexed": true, "internalType": "address", "name": "user", "type": "address" }, { "indexed": true, "internalType": "address", "name": "proxy", "type": "address" }], "name": "ProxyDeployed", "type": "event" },
+        { "anonymous": false, "inputs": [{ "indexed": true, "internalType": "address", "name": "keeper", "type": "address" }], "name": "KeeperAdded", "type": "event" },
+        { "anonymous": false, "inputs": [{ "indexed": true, "internalType": "address", "name": "keeper", "type": "address" }], "name": "KeeperRemoved", "type": "event" },
+        { "inputs": [], "name": "aavePool", "outputs": [{ "internalType": "address", "name": "", "type": "address" }], "stateMutability": "view", "type": "function" },
+        { "inputs": [{ "internalType": "address", "name": "keeper", "type": "address" }], "name": "addKeeper", "outputs": [], "stateMutability": "nonpayable", "type": "function" },
+        { "inputs": [], "name": "defaultThresholdRay", "outputs": [{ "internalType": "uint256", "name": "", "type": "uint256" }], "stateMutability": "view", "type": "function" },
+        { "inputs": [{ "internalType": "address", "name": "collateralAsset", "type": "address" }, { "internalType": "address", "name": "debtAsset", "type": "address" }], "name": "deployProxy", "outputs": [{ "internalType": "address", "name": "proxy", "type": "address" }], "stateMutability": "nonpayable", "type": "function" },
+        { "inputs": [{ "internalType": "address", "name": "account", "type": "address" }], "name": "isKeeper", "outputs": [{ "internalType": "bool", "name": "", "type": "bool" }], "stateMutability": "view", "type": "function" },
+        { "inputs": [], "name": "owner", "outputs": [{ "internalType": "address", "name": "", "type": "address" }], "stateMutability": "view", "type": "function" },
+        { "inputs": [{ "internalType": "address", "name": "", "type": "address" }], "name": "proxyOf", "outputs": [{ "internalType": "address", "name": "", "type": "address" }], "stateMutability": "view", "type": "function" },
+        { "inputs": [{ "internalType": "address", "name": "keeper", "type": "address" }], "name": "removeKeeper", "outputs": [], "stateMutability": "nonpayable", "type": "function" },
+        { "inputs": [{ "internalType": "uint256", "name": "newThresholdRay", "type": "uint256" }], "name": "setDefaultThreshold", "outputs": [], "stateMutability": "nonpayable", "type": "function" },
+        { "inputs": [{ "internalType": "address", "name": "newOwner", "type": "address" }], "name": "transferOwnership", "outputs": [], "stateMutability": "nonpayable", "type": "function" }
+      ]
+    },
+    "UmbraProxy": {
+      "address": "0xe77Aa09E34E86c1Ce46bdf969a10cfC65CC9dF8a",
+      "owner": "0x052B7368BD8Ab8A21223f16ae9152a5a00CBe233",
+      "abi": [
+        { "inputs": [{ "internalType": "address", "name": "_owner", "type": "address" }, { "internalType": "address", "name": "_aavePool", "type": "address" }, { "internalType": "address", "name": "_factory", "type": "address" }, { "internalType": "address", "name": "_collateralAsset", "type": "address" }, { "internalType": "address", "name": "_debtAsset", "type": "address" }, { "internalType": "uint256", "name": "_liquidationThresholdRay", "type": "uint256" }], "stateMutability": "nonpayable", "type": "constructor" },
+        { "inputs": [{ "internalType": "bytes", "name": "data", "type": "bytes" }], "name": "MalformedDecryptedData", "type": "error" },
+        { "inputs": [], "name": "MaxRepayNotSupported", "type": "error" },
+        { "inputs": [], "name": "NotInitialized", "type": "error" },
+        { "inputs": [], "name": "NotLiquidatable", "type": "error" },
+        { "inputs": [], "name": "OnlyKeeper", "type": "error" },
+        { "inputs": [], "name": "OnlyOwner", "type": "error" },
+        { "inputs": [], "name": "ZeroAmount", "type": "error" },
+        { "anonymous": false, "inputs": [{ "indexed": true, "internalType": "address", "name": "proxy", "type": "address" }], "name": "Borrowed", "type": "event" },
+        { "anonymous": false, "inputs": [{ "indexed": true, "internalType": "address", "name": "proxy", "type": "address" }], "name": "CollateralDeposited", "type": "event" },
+        { "anonymous": false, "inputs": [{ "indexed": true, "internalType": "address", "name": "proxy", "type": "address" }], "name": "LiquidatableFlagged", "type": "event" },
+        { "anonymous": false, "inputs": [{ "indexed": true, "internalType": "address", "name": "proxy", "type": "address" }, { "indexed": true, "internalType": "address", "name": "liquidator", "type": "address" }], "name": "LiquidationExecuted", "type": "event" },
+        { "anonymous": false, "inputs": [{ "indexed": true, "internalType": "address", "name": "proxy", "type": "address" }], "name": "Repaid", "type": "event" },
+        { "inputs": [], "name": "LIQUIDATION_THRESHOLD_RAY", "outputs": [{ "internalType": "uint256", "name": "", "type": "uint256" }], "stateMutability": "view", "type": "function" },
+        { "inputs": [], "name": "aavePool", "outputs": [{ "internalType": "address", "name": "", "type": "address" }], "stateMutability": "view", "type": "function" },
+        { "inputs": [{ "internalType": "bytes32", "name": "encAmount", "type": "bytes32" }, { "internalType": "bytes", "name": "handleProof", "type": "bytes" }, { "internalType": "uint256", "name": "amount", "type": "uint256" }], "name": "borrow", "outputs": [], "stateMutability": "nonpayable", "type": "function" },
+        { "inputs": [], "name": "collateralAsset", "outputs": [{ "internalType": "address", "name": "", "type": "address" }], "stateMutability": "view", "type": "function" },
+        { "inputs": [], "name": "debtAsset", "outputs": [{ "internalType": "address", "name": "", "type": "address" }], "stateMutability": "view", "type": "function" },
+        { "inputs": [{ "internalType": "bytes32", "name": "encAmount", "type": "bytes32" }, { "internalType": "bytes", "name": "handleProof", "type": "bytes" }, { "internalType": "uint256", "name": "amount", "type": "uint256" }], "name": "depositCollateral", "outputs": [], "stateMutability": "nonpayable", "type": "function" },
+        { "inputs": [], "name": "encCollateral", "outputs": [{ "internalType": "bytes32", "name": "", "type": "bytes32" }], "stateMutability": "view", "type": "function" },
+        { "inputs": [], "name": "encDebt", "outputs": [{ "internalType": "bytes32", "name": "", "type": "bytes32" }], "stateMutability": "view", "type": "function" },
+        { "inputs": [], "name": "encHealthFactor", "outputs": [{ "internalType": "bytes32", "name": "", "type": "bytes32" }], "stateMutability": "view", "type": "function" },
+        { "inputs": [], "name": "encIsLiquidatable", "outputs": [{ "internalType": "bytes32", "name": "", "type": "bytes32" }], "stateMutability": "view", "type": "function" },
+        { "inputs": [], "name": "encThreshold", "outputs": [{ "internalType": "bytes32", "name": "", "type": "bytes32" }], "stateMutability": "view", "type": "function" },
+        { "inputs": [], "name": "factory", "outputs": [{ "internalType": "address", "name": "", "type": "address" }], "stateMutability": "view", "type": "function" },
+        { "inputs": [], "name": "initialized", "outputs": [{ "internalType": "bool", "name": "", "type": "bool" }], "stateMutability": "view", "type": "function" },
+        { "inputs": [], "name": "isLiquidatable", "outputs": [{ "internalType": "bool", "name": "", "type": "bool" }], "stateMutability": "view", "type": "function" },
+        { "inputs": [], "name": "lastUpdateBlock", "outputs": [{ "internalType": "uint256", "name": "", "type": "uint256" }], "stateMutability": "view", "type": "function" },
+        { "inputs": [], "name": "liquidatableCache", "outputs": [{ "internalType": "bool", "name": "", "type": "bool" }], "stateMutability": "view", "type": "function" },
+        { "inputs": [], "name": "owner", "outputs": [{ "internalType": "address", "name": "", "type": "address" }], "stateMutability": "view", "type": "function" },
+        { "inputs": [{ "internalType": "bytes32", "name": "encRepayAmount", "type": "bytes32" }, { "internalType": "bytes", "name": "handleProof", "type": "bytes" }, { "internalType": "uint256", "name": "amount", "type": "uint256" }], "name": "repay", "outputs": [], "stateMutability": "nonpayable", "type": "function" },
+        { "inputs": [{ "internalType": "bytes", "name": "decryptionProof", "type": "bytes" }], "name": "submitLiquidatableResult", "outputs": [], "stateMutability": "nonpayable", "type": "function" },
+        { "inputs": [{ "internalType": "uint256", "name": "debtToCover", "type": "uint256" }, { "internalType": "bool", "name": "receiveAToken", "type": "bool" }], "name": "triggerLiquidation", "outputs": [], "stateMutability": "nonpayable", "type": "function" }
+      ]
+    }
+  },
+  "frontend": {
+    "chainId": 11155111,
+    "chainName": "Ethereum Sepolia",
+    "factoryAddress": "0xc882c86cb65a1b41fbeded2f887764b62910503f",
+    "noxComputeAddress": "0x24Ef36Ec5b626D7DCD09a98F3083c2758F0F77bF",
+    "noxGatewayUrl": "https://gateway-testnets.noxprotocol.dev",
+    "tokens": {
+      "WETH": "0xC558DBdd856501FCd9aaF1E62eae57A9F0629a3c",
+      "USDC": "0xaA8E23Fb1079EA71e0a56F48a2aA51851D8433D0"
+    }
+  },
+  "backend": {
+    "chainId": 11155111,
+    "rpcUrl": "https://ethereum-sepolia-rpc.publicnode.com",
+    "factoryAddress": "0xc882c86cb65a1b41fbeded2f887764b62910503f",
+    "noxComputeAddress": "0x24Ef36Ec5b626D7DCD09a98F3083c2758F0F77bF",
+    "noxGatewayUrl": "https://gateway-testnets.noxprotocol.dev"
+  }
+}

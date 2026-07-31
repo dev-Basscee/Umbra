@@ -1,13 +1,18 @@
-# Environment — NEVER commit private keys
+# Environment - NEVER commit private keys
 .env
+/contract/.env
+/umbra-ui/.env
+/umbra-ui/.env.local
 
 # Dependencies
-node_modules/
+/umbra-ui/node_modules/
+/contract/node_modules/
+/umbra-ui/.next/
 
 # Hardhat build outputs
-artifacts/
-cache/
-typechain-types/
+contract/artifacts/
+contract/cache/
+contract/typechain-types/
 
 # Editor
 .vscode/
@@ -16,3 +21,8 @@ typechain-types/
 # OS
 .DS_Store
 Thumbs.db
+
+# Root node_modules (contract deps live here during dev)
+node_modules/
+artifacts/
+cache/

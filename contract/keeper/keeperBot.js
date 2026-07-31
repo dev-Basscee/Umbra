@@ -38,6 +38,7 @@
  */
 
 "use strict";
+require("dotenv").config();
 
 const { ethers } = require("ethers");
 
@@ -52,10 +53,10 @@ const { createEthersHandleClient } = require("@iexec-nox/handle");
 // CONFIG — all from environment variables, nothing hardcoded
 // ─────────────────────────────────────────────────────────────────────────────
 
-const RPC_URL         = process.env.RPC_URL;
-const KEEPER_PK       = process.env.KEEPER_PK;       // keeper wallet private key
-const FACTORY_ADDRESS = process.env.FACTORY_ADDRESS; // UmbraFactory deployed address
-const DEBT_ASSET      = process.env.DEBT_ASSET;      // ERC-20 debt token address
+const RPC_URL         = process.env.RPC_URL         || "https://ethereum-sepolia-rpc.publicnode.com";
+const KEEPER_PK       = process.env.KEEPER_PK;       // keeper wallet private key — required, no default
+const FACTORY_ADDRESS = process.env.FACTORY_ADDRESS || "0xc882c86cb65a1b41fbeded2f887764b62910503f";
+const DEBT_ASSET      = process.env.DEBT_ASSET      || "0xaA8E23Fb1079EA71e0a56F48a2aA51851D8433D0";
 const POLL_INTERVAL   = parseInt(process.env.POLL_INTERVAL_MS ?? "15000"); // default 15s
 const GAS_LIMIT       = parseInt(process.env.GAS_LIMIT ?? "500000");
 
@@ -122,7 +123,7 @@ async function discoverProxies() {
   const filter = factory.filters.ProxyDeployed();
   // Scan from block 0 — in production limit this range and cache the last
   // scanned block to avoid timeout on long-running deployments.
-  const events = await factory.queryFilter(filter, 0, "latest");
+  const events = await factory.queryFilter(filter, 0, 50000);
   for (const e of events) {
     proxies.add(e.args.proxy);
     console.log(`[discover] proxy ${e.args.proxy} (owner ${e.args.user})`);
