@@ -500,6 +500,33 @@ export function useUmbra() {
     try {
       const amountUnits = parseUnits(amount, 6); // USDC 6 decimals
 
+      // ── Step A: check USDC allowance; approve if needed ──────────────────────
+      const currentAllowance = await publicClient.readContract({
+        address: USDC,
+        abi: ERC20_APPROVE_ABI,
+        functionName: "allowance",
+        args: [address, proxyAddress],
+      });
+
+      if (currentAllowance < amountUnits) {
+        setTxState({
+          isLoading: true, isError: false, isSuccess: false,
+          hash: null, error: null, step: "approve",
+        });
+        const approveHash = await writeApprove({
+          address: USDC,
+          abi: ERC20_APPROVE_ABI,
+          functionName: "approve",
+          args: [proxyAddress, amountUnits],
+        });
+        await publicClient.waitForTransactionReceipt({ hash: approveHash });
+      }
+
+      setTxState({
+        isLoading: true, isError: false, isSuccess: false,
+        hash: null, error: null, step: "repay",
+      });
+
       // Encrypt immediately before writeContract — proof TTL is short
       const { handle, proof } = await encryptInput(
         amountUnits,        // bigint — Nox SDK requires bigint, not string
@@ -513,7 +540,7 @@ export function useUmbra() {
         args: [handle, proof, amountUnits],
       });
       setRepayTxHash(hash);
-      setTxState({ isLoading: false, isError: false, isSuccess: true, hash, error: null });
+      setTxState({ isLoading: false, isError: false, isSuccess: true, hash, error: null, step: "done" });
       setTimeout(refreshAll, 3000);
     } catch (err) {
       console.error("[Umbra] repay failed:", err);
