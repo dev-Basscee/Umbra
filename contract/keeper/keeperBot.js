@@ -55,7 +55,7 @@ const { createEthersHandleClient } = require("@iexec-nox/handle");
 
 const RPC_URL         = process.env.RPC_URL         || "https://ethereum-sepolia-rpc.publicnode.com";
 const KEEPER_PK       = process.env.KEEPER_PK;       // keeper wallet private key — required, no default
-const FACTORY_ADDRESS = process.env.FACTORY_ADDRESS || "0xc882c86cb65a1b41fbeded2f887764b62910503f";
+const FACTORY_ADDRESS = process.env.FACTORY_ADDRESS || "0x43b568a9b05207ad6b1c3950462abdf9962b9921";
 const DEBT_ASSET      = process.env.DEBT_ASSET      || "0xaA8E23Fb1079EA71e0a56F48a2aA51851D8433D0";
 const POLL_INTERVAL   = parseInt(process.env.POLL_INTERVAL_MS ?? "15000"); // default 15s
 const GAS_LIMIT       = parseInt(process.env.GAS_LIMIT ?? "500000");

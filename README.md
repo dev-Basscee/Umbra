@@ -134,8 +134,8 @@ Both operations execute inside the Nox TEE. The plaintext result never touches t
 
 | Contract | Address |
 |---|---|
-| **UmbraFactory** | [`0xc882c86cb65a1b41fbeded2f887764b62910503f`](https://sepolia.etherscan.io/address/0xc882c86cb65a1b41fbeded2f887764b62910503f) |
-| **UmbraProxy** (demo wallet) | [`0xe77Aa09E34E86c1Ce46bdf969a10cfC65CC9dF8a`](https://sepolia.etherscan.io/address/0xe77Aa09E34E86c1Ce46bdf969a10cfC65CC9dF8a) |
+| **UmbraFactory** | [`0x43b568a9b05207ad6b1c3950462abdf9962b9921`](https://sepolia.etherscan.io/address/0x43b568a9b05207ad6b1c3950462abdf9962b9921) |
+| **UmbraProxy** | deployed per-user via factory — call `proxyOf(yourAddress)` |
 | **Aave v3 IPool** | `0x6Ae43d3271ff6888e7Fc43Fd7321a503ff738951` |
 | **NoxCompute** | `0x24Ef36Ec5b626D7DCD09a98F3083c2758F0F77bF` |
 
@@ -263,7 +263,7 @@ Edit `.env`:
 ```bash
 DEPLOYER_PK=0x<your_private_key>
 ETH_SEPOLIA_RPC_URL=https://ethereum-sepolia-rpc.publicnode.com
-FACTORY_ADDRESS=0xc882c86cb65a1b41fbeded2f887764b62910503f
+FACTORY_ADDRESS=0x43b568a9b05207ad6b1c3950462abdf9962b9921
 ```
 
 ### 3. Compile contracts
@@ -295,7 +295,7 @@ Go to [https://staging.aave.com/faucet/](https://staging.aave.com/faucet/) → s
 ```bash
 KEEPER_PK=0x<key> \
 RPC_URL=https://ethereum-sepolia-rpc.publicnode.com \
-FACTORY_ADDRESS=0xc882c86cb65a1b41fbeded2f887764b62910503f \
+FACTORY_ADDRESS=0x43b568a9b05207ad6b1c3950462abdf9962b9921 \
 DEBT_ASSET=0xaA8E23Fb1079EA71e0a56F48a2aA51851D8433D0 \
 node keeper/keeperBot.js
 ```

@@ -33,7 +33,7 @@ export const initNoxClient = async (walletClient) => {
 
 /**
  * Encrypt input data using Nox SDK.
- * @param {bigint|string} value              - Value to encrypt (bigint or string)
+ * @param {bigint} value                     - Value to encrypt — MUST be bigint (not string)
  * @param {'uint256'|'bool'} solidityType    - Solidity type of the value
  * @param {string} applicationContract       - The proxy contract address (for ACL)
  * @returns {Promise<{handle: string, handleProof: string}>}

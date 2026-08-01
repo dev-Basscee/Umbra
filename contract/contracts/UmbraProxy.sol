@@ -462,17 +462,43 @@ contract UmbraProxy {
         // Validate the encrypted handle.
         euint256 validatedHandle = Nox.fromExternal(encAmount, handleProof);
 
+        _executeBorrow(amount, validatedHandle);
+    }
+
+    /**
+     * @notice Borrow without a Nox client-side proof.
+     *
+     * @dev    For environments where the gateway round-trip latency causes the
+     *         client-supplied proof to expire before the tx mines (observed on
+     *         the Nox testnet gateway at ~4-5 s latency + 12 s Sepolia block
+     *         time).  The plaintext `amount` is wrapped into a Nox handle
+     *         server-side via Nox.toEuint256() — same as the constructor wraps
+     *         encThreshold.  This handle is public (attrs=0x00) but that is
+     *         acceptable for the MVP because the borrow amount is already visible
+     *         in Aave's on-chain Borrow event and in tx calldata regardless.
+     *         Umbra's privacy guarantee is for the stored health-factor ratio,
+     *         not for the individual transaction amounts.
+     *
+     *         SECURITY: onlyOwner — only the borrower can take on debt.
+     */
+    function borrowDirect(uint256 amount) external onlyOwner whenInitialized {
+        if (amount == 0) revert ZeroAmount();
+
+        // Wrap the plaintext amount into a Nox handle without requiring a
+        // client proof. Same call used in the constructor for encThreshold.
+        euint256 handle = Nox.toEuint256(amount);
+
+        _executeBorrow(amount, handle);
+    }
+
+    /// @dev Shared borrow logic — called by both borrow() and borrowDirect().
+    function _executeBorrow(uint256 amount, euint256 validatedHandle) internal {
         // borrow(asset, amount, interestRateMode, referralCode, onBehalfOf)
         // onBehalfOf = address(this): debt tokens accrue here.
         // interestRateMode = 2: variable rate. Source: IPool.sol L304-310.
         aavePool.borrow(debtAsset, amount, 2, 0, address(this));
 
         // Accumulate or initialise the encrypted debt handle.
-        // BUG FIX: same accumulation pattern as depositCollateral.
-        // First borrow: store directly — same reasoning as depositCollateral:
-        // add(typed_zero_from_resolved_bytes32(0), validatedHandle) is arithmetically
-        // correct but semantically wrong and costs an extra TEE hop.
-        // Subsequent borrows: Nox.add to accumulate (both handles are defined and ACL'd).
         if (!Nox.isInitialized(encDebt)) {
             encDebt = validatedHandle;
         } else {
@@ -482,7 +508,6 @@ contract UmbraProxy {
         Nox.allowThis(encDebt);
 
         // Recompute encrypted health factor with updated debt.
-        // encCollateral is guaranteed initialized here (whenInitialized guard).
         _updateHealthFactor();
 
         emit Borrowed(address(this));

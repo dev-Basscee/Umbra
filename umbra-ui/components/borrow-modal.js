@@ -181,8 +181,12 @@ export function BorrowModal({ isOpen, onClose, onBorrow, isLoading, maxBorrow, t
       return;
     }
 
-    if (parseFloat(amount) > parseFloat(maxBorrow || "0")) {
-      setError("Amount exceeds maximum borrow limit");
+    // Only enforce the cap when maxBorrow is a known positive value from Aave.
+    // If it's "0" or null the position data hasn't loaded yet — let Aave reject
+    // the tx itself rather than blocking the user with a stale front-end check.
+    const knownMax = parseFloat(maxBorrow);
+    if (knownMax > 0 && parseFloat(amount) > knownMax) {
+      setError(`Amount exceeds available borrow limit (${maxBorrow} USDC)`);
       return;
     }
 
@@ -270,15 +274,18 @@ export function BorrowModal({ isOpen, onClose, onBorrow, isLoading, maxBorrow, t
                     }}
                   />
                   <button
-                    onClick={() => setAmount(maxBorrow || "0")}
-                    style={styles.maxButton}
+                    onClick={() => { if (parseFloat(maxBorrow) > 0) setAmount(maxBorrow); }}
+                    disabled={!(parseFloat(maxBorrow) > 0)}
+                    style={{ ...styles.maxButton, opacity: parseFloat(maxBorrow) > 0 ? 1 : 0.4 }}
                   >
                     Max
                   </button>
                 </div>
                 <div style={{ display: "flex", justifyContent: "space-between", ...styles.subtext }}>
-                  <span>Max borrow: {maxBorrow || "0"} USDC</span>
-                  <span>Γëê ${parseFloat(amount || 0).toFixed(0)} USD</span>
+                  <span>
+                    Available: {parseFloat(maxBorrow) > 0 ? `${maxBorrow} USDC` : "Loading…"}
+                  </span>
+                  <span>≈ ${parseFloat(amount || 0).toFixed(0)} USD</span>
                 </div>
               </div>
 

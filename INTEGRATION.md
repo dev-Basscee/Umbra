@@ -17,8 +17,8 @@ The machine-readable version of everything here is in [`deployments/sepolia.json
 
 | Contract | Address | Etherscan |
 |---|---|---|
-| **UmbraFactory** | `0xc882c86cb65a1b41fbeded2f887764b62910503f` | [view](https://sepolia.etherscan.io/address/0xc882c86cb65a1b41fbeded2f887764b62910503f) |
-| **UmbraProxy** (demo wallet) | `0xe77Aa09E34E86c1Ce46bdf969a10cfC65CC9dF8a` | [view](https://sepolia.etherscan.io/address/0xe77Aa09E34E86c1Ce46bdf969a10cfC65CC9dF8a) |
+| **UmbraFactory** | `0x43b568a9b05207ad6b1c3950462abdf9962b9921` | [view](https://sepolia.etherscan.io/address/0x43b568a9b05207ad6b1c3950462abdf9962b9921) |
+| **UmbraProxy** (demo wallet) | deployed per-user via factory — call `proxyOf(yourAddress)` | — |
 | **Aave v3 IPool** | `0x6Ae43d3271ff6888e7Fc43Fd7321a503ff738951` | — |
 | **NoxCompute** | `0x24Ef36Ec5b626D7DCD09a98F3083c2758F0F77bF` | — |
 
@@ -312,23 +312,26 @@ await walletClient.writeContract({
 
 ### 4. Borrow
 
-**Step A — Encrypt the borrow amount:**
-```ts
-const { handle, proof } = await noxClient.encryptInput(borrowAmount, "uint256", proxyAddress);
-```
+Call `borrowDirect` — no client-side Nox encryption required. The contract wraps
+the plaintext amount into a Nox handle server-side via `Nox.toEuint256()`, which
+avoids gateway proof TTL expiry on high-latency testnets.
 
-**Step B — Call borrow** (no ERC-20 approve needed — tokens come to the user):
 ```ts
 await walletClient.writeContract({
   address: proxyAddress,
   abi: proxyAbi,
-  functionName: "borrow",
-  args: [handle, proof, borrowAmount],
+  functionName: "borrowDirect",
+  args: [borrowAmount],             // uint256 — USDC with 6 decimals
+  maxFeePerGas: 5_000_000_000n,     // 5 gwei — ensures next-block inclusion
+  maxPriorityFeePerGas: 2_000_000_000n,
 });
 // Aave sends borrowed USDC directly to the proxy's address.
-// To get it to the user's wallet, you may need an additional transfer.
 // For MVP demo: the proxy holds the borrowed USDC.
 ```
+
+> The original `borrow(bytes32, bytes, uint256)` signature is still present on the
+> contract for environments where gateway latency is acceptable. `borrowDirect` is
+> the recommended path for all current testnet usage.
 
 ### 5. View health factor (owner only)
 
@@ -404,7 +407,7 @@ This is the core demo proof point. On the proxy contract page:
 # Required
 KEEPER_PK=0x<your_keeper_wallet_private_key>
 RPC_URL=https://ethereum-sepolia-rpc.publicnode.com
-FACTORY_ADDRESS=0xc882c86cb65a1b41fbeded2f887764b62910503f
+FACTORY_ADDRESS=0x43b568a9b05207ad6b1c3950462abdf9962b9921
 DEBT_ASSET=0xaA8E23Fb1079EA71e0a56F48a2aA51851D8433D0
 
 # Optional (defaults shown)
@@ -503,9 +506,9 @@ Network:          Ethereum Sepolia (chainId 11155111)
 RPC:              https://ethereum-sepolia-rpc.publicnode.com
 Explorer:         https://sepolia.etherscan.io
 
-UmbraFactory:     0xc882c86cb65a1b41fbeded2f887764b62910503f
-UmbraProxy:       0xe77Aa09E34E86c1Ce46bdf969a10cfC65CC9dF8a
-  (demo wallet)   owner = 0x052B7368BD8Ab8A21223f16ae9152a5a00CBe233
+UmbraFactory:     0x43b568a9b05207ad6b1c3950462abdf9962b9921
+UmbraProxy:       deployed per-user — call proxyOf(yourAddress) on the factory
+  (deployer)      owner = 0x052B7368BD8Ab8A21223f16ae9152a5a00CBe233
 
 Aave v3 IPool:    0x6Ae43d3271ff6888e7Fc43Fd7321a503ff738951
 NoxCompute:       0x24Ef36Ec5b626D7DCD09a98F3083c2758F0F77bF

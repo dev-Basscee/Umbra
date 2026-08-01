@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { Shield, ArrowUp, ArrowDown, RefreshCw, Lock, Eye, Plus, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
-import { useAccount } from "wagmi";
+import { useAccount, useBalance } from "wagmi";
 import { WalletConnect } from "../components/wallet-connect";
 import { PositionSummary } from "../components/position-summary";
 import { DepositModal } from "../components/deposit-modal";
@@ -14,20 +14,27 @@ import { useUmbra } from "../hooks/useUmbra";
 
 export default function Home() {
   const { isConnected } = useAccount();
-  const { 
-    position, 
-    isLoading, 
+  const {
+    position,
+    isLoading,
     isDeploying,
     transactionState,
     proxyAddress,
     hasProxy,
     deployUserProxy,
-    deposit, 
-    borrow, 
+    deposit,
+    borrow,
     repay,
-    address
+    address,
+    maxBorrow,
   } = useUmbra();
-  
+
+  // Real wallet ETH balance — used for Deposit modal Max button
+  const { data: ethBalanceData } = useBalance({ address });
+  const walletEthBalance = ethBalanceData
+    ? parseFloat(ethBalanceData.formatted).toFixed(6)
+    : null;
+
   const [activeModal, setActiveModal] = useState(null);
   const [isPrivacyMode, setIsPrivacyMode] = useState(false);
   const [isClient, setIsClient] = useState(false);
@@ -65,8 +72,6 @@ export default function Home() {
   const handleRepay = async (amount) => {
     await repay(amount);
   };
-
-  const maxBorrow = (parseFloat(position.collateral) * 0.7).toFixed(2);
 
   // Γ£à FIX: Conditional return is AFTER all hooks
   if (!isClient) {
@@ -374,9 +379,10 @@ export default function Home() {
 
             {/* Position Summary */}
             {hasProxy && (
-              <PositionSummary 
-                position={position} 
+              <PositionSummary
+                position={position}
                 isOwner={isConnected && !isPrivacyMode}
+                proxyAddress={proxyAddress}
               />
             )}
 
@@ -453,7 +459,7 @@ export default function Home() {
             </div>
 
             {/* Keeper Status */}
-            {hasProxy && <LiquidationStatus />}
+            {hasProxy && <LiquidationStatus proxyAddress={proxyAddress} />}
 
             {/* Privacy Notice */}
             <div style={styles.privacyNotice}>
@@ -481,6 +487,7 @@ export default function Home() {
         onDeposit={handleDeposit}
         isLoading={isLoading}
         transactionState={transactionState}
+        walletEthBalance={walletEthBalance}
       />
 
       <BorrowModal

@@ -37,10 +37,10 @@
 
   "contracts": {
     "UmbraFactory": {
-      "address": "0xc882c86cb65a1b41fbeded2f887764b62910503f",
+      "address": "0x43b568a9b05207ad6b1c3950462abdf9962b9921",
       "deployer": "0x052B7368BD8Ab8A21223f16ae9152a5a00CBe233",
-      "deployTx": "0xc7255a0320561d59a1aa1e830d909d761ff0b8898c09b503ed30ab6033c05e71",
-      "etherscan": "https://sepolia.etherscan.io/address/0xc882c86cb65a1b41fbeded2f887764b62910503f",
+      "deployTx": "0x1f9ff3afedd35b21fc418781a2c522a6d94e982b2dd99597213b5c8c9da22c05",
+      "etherscan": "https://sepolia.etherscan.io/address/0x43b568a9b05207ad6b1c3950462abdf9962b9921",
       "liquidationThresholdRay": "1030000000000000000000000000",
       "liquidationThresholdHuman": "1.03x HF (3% buffer above Aave's liquidation threshold)",
       "abi": [
@@ -74,10 +74,11 @@
 
     "UmbraProxy": {
       "_note": "Per-user contract. Each user gets their own instance — query proxyOf(userAddress) on UmbraFactory to find any user's proxy. Address below is the demo deployer's proxy.",
-      "address": "0xe77Aa09E34E86c1Ce46bdf969a10cfC65CC9dF8a",
+      "address": "0x0000000000000000000000000000000000000000",
+      "_note_address": "Per-user — query proxyOf(userAddress) on UmbraFactory for each user's proxy address.",
       "owner": "0x052B7368BD8Ab8A21223f16ae9152a5a00CBe233",
-      "deployTx": "0xf0388a546830b38d032171653d6ca7aedd65ddc538a90d0ec5e77f0b36271ecc",
-      "etherscan": "https://sepolia.etherscan.io/address/0xe77Aa09E34E86c1Ce46bdf969a10cfC65CC9dF8a",
+      "deployTx": null,
+      "etherscan": null,
       "abi": [
         {
           "inputs": [
@@ -154,7 +155,7 @@
     "_readme": "Everything a Next.js/React + wagmi/viem frontend needs to connect.",
     "chainId": 11155111,
     "chainName": "Ethereum Sepolia",
-    "factoryAddress": "0xc882c86cb65a1b41fbeded2f887764b62910503f",
+    "factoryAddress": "0x43b568a9b05207ad6b1c3950462abdf9962b9921",
     "noxComputeAddress": "0x24Ef36Ec5b626D7DCD09a98F3083c2758F0F77bF",
     "noxGatewayUrl": "https://gateway-testnets.noxprotocol.dev",
     "tokens": {
@@ -165,7 +166,7 @@
     "keyFlows": {
       "deployProxy": "factory.deployProxy(WETH, USDC) — user calls this once to create their proxy",
       "depositCollateral": "1. JS SDK: encryptInput(amount, 'uint256', proxyAddress) → {handle, proof}  2. proxy.depositCollateral(handle, proof, amount)",
-      "borrow": "1. JS SDK: encryptInput(amount, 'uint256', proxyAddress) → {handle, proof}  2. proxy.borrow(handle, proof, amount)",
+      "borrow": "proxy.borrowDirect(amount) — no client-side encryption needed; contract wraps amount via Nox.toEuint256() server-side",
       "viewHealthFactor": "JS SDK: decrypt(proxy.encHealthFactor()) — only works if caller is the owner (ACL-gated)",
       "checkLiquidatable": "proxy.isLiquidatable() — plain view, no Nox infrastructure needed",
       "submitProof": "1. JS SDK: publicDecrypt(proxy.encIsLiquidatable()) → {proof}  2. proxy.submitLiquidatableResult(proof)"
@@ -176,7 +177,7 @@
     "_readme": "Everything the keeper bot and any backend service needs.",
     "chainId": 11155111,
     "rpcUrl": "https://ethereum-sepolia-rpc.publicnode.com",
-    "factoryAddress": "0xc882c86cb65a1b41fbeded2f887764b62910503f",
+    "factoryAddress": "0x43b568a9b05207ad6b1c3950462abdf9962b9921",
     "noxComputeAddress": "0x24Ef36Ec5b626D7DCD09a98F3083c2758F0F77bF",
     "noxGatewayUrl": "https://gateway-testnets.noxprotocol.dev",
     "keeperBot": {

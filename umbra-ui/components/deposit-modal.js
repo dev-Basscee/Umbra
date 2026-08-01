@@ -4,7 +4,7 @@ import { useState } from "react";
 import { X, ArrowUp, Shield, AlertCircle, CheckCircle, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 
-export function DepositModal({ isOpen, onClose, onDeposit, isLoading, transactionState }) {
+export function DepositModal({ isOpen, onClose, onDeposit, isLoading, transactionState, walletEthBalance }) {
   const [amount, setAmount] = useState("");
   const [step, setStep] = useState("input");
   const [error, setError] = useState(null);
@@ -273,13 +273,15 @@ export function DepositModal({ isOpen, onClose, onDeposit, isLoading, transactio
                     }}
                   />
                   <button
-                    onClick={() => setAmount("1")}
+                    onClick={() => setAmount(walletEthBalance || "0")}
                     style={styles.maxButton}
                   >
                     Max
                   </button>
                 </div>
-                <p style={styles.subtext}>Γëê ${(parseFloat(amount) * 2200 || 0).toFixed(0)} USD</p>
+                <p style={styles.subtext}>
+                  Wallet balance: {walletEthBalance ? `${parseFloat(walletEthBalance).toFixed(4)} ETH` : "—"}
+                </p>
               </div>
 
               <div style={styles.infoBox}>
@@ -312,10 +314,14 @@ export function DepositModal({ isOpen, onClose, onDeposit, isLoading, transactio
                   {isProcessing ? (
                     <span style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
                       <Loader2 size={16} style={{ animation: "spin 1s linear infinite" }} />
-                      Processing...
+                      {transactionState?.step === "approve"
+                        ? "Step 1/2: Approving WETH…"
+                        : transactionState?.step === "deposit"
+                        ? "Step 2/2: Depositing…"
+                        : "Processing…"}
                     </span>
                   ) : (
-                    "Deposit & Borrow"
+                    "Deposit Collateral"
                   )}
                 </button>
               </div>
